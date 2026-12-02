@@ -429,6 +429,11 @@ export interface DataTableProps<TData> extends Omit<
     frozenRows?: readonly string[];
     /** Rows can be moved with the drag handle (mouse or arrow keys) */
     reorderableRows?: boolean;
+    /**
+     * With reorderableRows: whether `row` may be dropped before or after `target` (e.g. only within its class). False:
+     * no drop line, no onRowReorder; the arrow keys of the drag handle stop there. Not used in tree tables
+     */
+    canDropRow?: (row: TData, target: TData, position: 'before' | 'after') => boolean;
     onRowReorder?: (move: DataTableRowReorder<TData>) => void;
     /** Column with the row number */
     rowNumbers?: boolean;
@@ -536,9 +541,12 @@ export interface DataTableProps<TData> extends Omit<
     toolbarStart?: ReactNode;
     /** Own controls at the end of the toolbar, before the built-in buttons (default size sm, like them) */
     toolbarEnd?: ReactNode;
-    /** Shown when there are no rows */
+    /**
+     * Shown when there is no data – e.g. an EmptyState with the next step ("Add person"); the toolbar stays. Filters or
+     * a search without hits show `noResults` / `noResultsText` (default "No results") instead
+     */
     empty?: ReactNode;
-    /** Shown when the filters or the search leave no row (default: `empty`) */
+    /** Shown when the filters or the search leave no row (default: `noResultsText`, else `empty`) */
     noResults?: ReactNode;
     /** Shown while loading without rows (default: spinner and "Loading") */
     loadingContent?: ReactNode;
@@ -702,6 +710,7 @@ export function DataTable<TData extends object>({
     onGroupByChange,
     frozenRows,
     reorderableRows = false,
+    canDropRow,
     onRowReorder,
     rowNumbers: showRowNumbers = false,
     rowActions,
@@ -1753,7 +1762,17 @@ export function DataTable<TData extends object>({
     // the values of the target group) and in tree tables (before, after or into a row, like the Tree)
     const [dragRow, setDragRow] = useState<string | null>(null);
     const [armedRow, setArmedRow] = useState<string | null>(null);
-    const [dropRow, setDropRow] = useState<{ id: string; position: 'before' | 'after' | 'inside' } | null>(null);
+    const [dropRow, setDropTarget] = useState<{ id: string; position: 'before' | 'after' | 'inside' } | null>(null);
+    /** dragover fires all the time: a new target only when row or position changed, else the whole table renders again */
+    const setDropRow = (next: { id: string; position: 'before' | 'after' | 'inside' } | null) =>
+        setDropTarget((current) => (current?.id === next?.id && current?.position === next?.position ? current : next));
+    /** canDropRow of the table (true without one) */
+    const canDrop = (row: TableRow, target: TableRow, position: 'before' | 'after') =>
+        canDropRow?.(row.original, target.original, position) ?? true;
+    /** Leaving the row, not just moving between its cells (dragleave bubbles up from them) */
+    const onRowDragLeave = (event: DragEvent<HTMLElement>) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropRow(null);
+    };
     const focusHandle = useRef<string | null>(null);
     useEffect(() => {
         if (!focusHandle.current) return;
@@ -1868,13 +1887,14 @@ export function DataTable<TData extends object>({
                 event.key === 'ArrowUp' ? 'up' : 'down'
             );
             const target = move && findRow(move.targetId);
-            if (!move || !target) return;
+            if (!move || !target || !canDrop(row, target, move.after ? 'after' : 'before')) return;
             focusHandle.current = row.id;
             reorder(row, target, move.after);
             return;
         }
         const target = list[list.indexOf(row) + (event.key === 'ArrowUp' ? -1 : 1)];
-        if (!target) return;
+        // A locked target stops the move
+        if (!target || !canDrop(row, target, event.key === 'ArrowDown' ? 'after' : 'before')) return;
         focusHandle.current = row.id;
         reorder(row, target, event.key === 'ArrowDown');
     };
@@ -1904,8 +1924,11 @@ export function DataTable<TData extends object>({
             setDropRow({ id: row.id, position });
             return;
         }
+        const position = share > 0.5 ? 'after' : 'before';
+        const dragged = findRow(dragRow);
+        if (dragged && !canDrop(dragged, row, position)) return setDropRow(null);
         event.preventDefault();
-        setDropRow({ id: row.id, position: share > 0.5 ? 'after' : 'before' });
+        setDropRow({ id: row.id, position });
     };
     /** Dragging over a group row: into that group, after its last row */
     const onGroupDragOver = (row: TableRow, event: DragEvent<HTMLElement>) => {
@@ -3059,9 +3082,14 @@ export function DataTable<TData extends object>({
     // Loading: placeholder rows instead of the rows; messages without rows
     const skeleton = busy && loadingVariant === 'skeleton';
     const skeletonRows = Math.min(items.length || pageSize || 5, 50);
-    /** No row left by the filters or the search (not: no data) – only with noResults/noResultsText */
+    /**
+     * No row left by the filters or the search (not: no data) – with noResults/noResultsText, or next to an own `empty`
+     * (its next step, e.g. "Add person", is not the answer to a search without hits)
+     */
     const showNoResults =
-        filtering && (serverMode || data.length > 0) && (noResultsContent !== undefined || noResultsText !== undefined);
+        filtering &&
+        (serverMode || data.length > 0) &&
+        (noResultsContent !== undefined || noResultsText !== undefined || empty !== undefined);
 
     // Status bar: rows, filtered, selected and the totals of the selected numbers
     const statusTotals = (() => {
@@ -3372,7 +3400,11 @@ export function DataTable<TData extends object>({
                                 </span>
                             ))
                         ) : showNoResults ? (
-                            (noResultsContent ?? noResultsText ?? emptyText ?? translations.common.empty)
+                            (noResultsContent ??
+                            noResultsText ??
+                            (empty !== undefined
+                                ? translations.common.noResults
+                                : (emptyText ?? translations.common.empty)))
                         ) : (
                             (empty ?? emptyText ?? translations.common.empty)
                         )}
@@ -3431,7 +3463,7 @@ export function DataTable<TData extends object>({
                             aria-rowindex={rowIndex}
                             data-drop={dragRow ? rowDrop(row.id) : undefined}
                             onDragOver={reorderableRows ? (event) => onGroupDragOver(row, event) : undefined}
-                            onDragLeave={reorderableRows ? () => setDropRow(null) : undefined}
+                            onDragLeave={reorderableRows ? onRowDragLeave : undefined}
                             onDrop={reorderableRows ? onRowDrop : undefined}
                         >
                             <td colSpan={aggregated ? leading.length + 1 : columnCount} className={styles.groupCell()}>
@@ -3510,7 +3542,7 @@ export function DataTable<TData extends object>({
                         onAuxClick={(event) => onRowAuxClick(row, event)}
                         onDragStart={(event) => onRowDragStart(row, event)}
                         onDragOver={(event) => onRowDragOver(row, event)}
-                        onDragLeave={() => setDropRow(null)}
+                        onDragLeave={onRowDragLeave}
                         onDrop={onRowDrop}
                         onDragEnd={onRowDragEnd}
                     >

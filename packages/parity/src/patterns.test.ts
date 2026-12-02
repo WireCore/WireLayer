@@ -318,6 +318,20 @@ describe.each(frameworks)('%s', (framework) => {
             expect(field).toHaveValue('');
             expect(onClear).toHaveBeenCalled();
         });
+
+        it('as="div" inside a form: no nested form, Enter searches without submitting the outer form', async () => {
+            const onSubmit = vi.fn();
+            const outer = vi.fn((event: Event) => event.preventDefault());
+            await render(
+                framework,
+                el('form', { onSubmit: outer, 'aria-label': 'Person' }, el('SearchField', { as: 'div', onSubmit }))
+            );
+            expect(document.querySelector('form form')).toBeNull();
+            expect(screen.getByRole('search', { name: 'Search' }).tagName).toBe('DIV');
+            await userEvent.type(screen.getByRole('searchbox', { name: 'Search' }), 'Muster{Enter}');
+            expect(onSubmit).toHaveBeenLastCalledWith('Muster', undefined);
+            expect(outer).not.toHaveBeenCalled();
+        });
     });
 
     describe('FilterPanel and FilterChips', () => {
