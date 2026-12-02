@@ -1,5 +1,15 @@
 # @wirecore/wirelayer-blocks-vue
 
+## 0.2.20
+
+### Patch Changes
+
+- Updated dependencies [dffefee]
+- Updated dependencies [dffefee]
+- Updated dependencies [0f51d48]
+- Updated dependencies [cbb16bb]
+    - @wirecore/wirelayer-vue@0.20.0
+
 ## 0.2.19
 
 ### Patch Changes

@@ -1,5 +1,25 @@
 # @wirecore/wirelayer-react
 
+## 0.20.0
+
+### Minor Changes
+
+- dffefee: DataTable: `canDropRow(row, target, position)` limits where a row may be dropped with `reorderableRows` (e.g. only
+  within its class). Where it returns false there is no drop line and no `row-reorder` (React: `onRowReorder`), and the
+  arrow keys of the drag handle stop before that row. Not used in tree tables.
+
+### Patch Changes
+
+- dffefee: DataTable `reorderableRows`: dragging a row no longer renders the whole table on every `dragover` – the drop target only
+  changes when the row or the position changes, and moving between the cells of a row no longer clears it. With ~150
+  rows each extra render took 60–90 ms, so dragging stuttered.
+- 0f51d48: DataTable: with an own empty state (`#empty`, React `empty`) a search or filter without hits now shows the no-results
+  text (`noResultsText`, default "No results") instead of the empty state – its next step ("Add person") is not the
+  answer to a search without hits. Without data the own content shows as before, the toolbar stays.
+- cbb16bb: SearchField: `as="div"` for a search inside another form (e.g. a dialog's): no nested `<form>` (invalid HTML), the
+  `role="search"` stays, and Enter only emits `submit` (React: `onSubmit`) without submitting the outer form – unless an
+  open suggestion takes the Enter. Default `form`, as before.
+
 ## 0.19.0
 
 ### Minor Changes
