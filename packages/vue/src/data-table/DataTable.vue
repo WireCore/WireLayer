@@ -370,6 +370,11 @@ export interface DataTableProps<T> {
     frozenRows?: readonly string[];
     /** Rows can be moved with the drag handle (mouse or arrow keys) – reported via row-reorder */
     reorderableRows?: boolean;
+    /**
+     * With reorderableRows: whether `row` may be dropped before or after `target` (e.g. only within its class). False:
+     * no drop line, no row-reorder; the arrow keys of the drag handle stop there. Not used in tree tables
+     */
+    canDropRow?: (row: T, target: T, position: 'before' | 'after') => boolean;
     /** Column with the row number */
     rowNumbers?: boolean;
     /** Menu per row (last column) – reported via row-action */
@@ -1812,14 +1817,15 @@ function onHandleKey(row: TableRow, event: KeyboardEvent) {
             event.key === 'ArrowUp' ? 'up' : 'down'
         );
         const target = move && findRow(move.targetId);
-        if (!move || !target) return;
+        if (!move || !target || !canDrop(row, target, move.after ? 'after' : 'before')) return;
         focusHandle = row.id;
         reorder(row, target, move.after);
         return;
     }
     const position = list.indexOf(row);
     const target = list[position + (event.key === 'ArrowUp' ? -1 : 1)];
-    if (!target) return;
+    // A locked target stops the move
+    if (!target || !canDrop(row, target, event.key === 'ArrowDown' ? 'after' : 'before')) return;
     focusHandle = row.id;
     reorder(row, target, event.key === 'ArrowDown');
 }
@@ -1852,21 +1858,27 @@ function onRowDragOver(row: TableRow, event: DragEvent) {
               ? 'before'
               : 'after';
         if (!treeDropMove(treeOf(), dragRow.value, row.id, position)) {
-            dropRow.value = null;
+            setDropRow(null);
             return;
         }
         event.preventDefault();
-        dropRow.value = { id: row.id, position };
+        setDropRow({ id: row.id, position });
+        return;
+    }
+    const position = share > 0.5 ? 'after' : 'before';
+    const dragged = findRow(dragRow.value);
+    if (dragged && !canDrop(dragged, row, position)) {
+        setDropRow(null);
         return;
     }
     event.preventDefault();
-    dropRow.value = { id: row.id, position: share > 0.5 ? 'after' : 'before' };
+    setDropRow({ id: row.id, position });
 }
 /** Dragging over a group row: into that group, after its last row */
 function onGroupDragOver(row: TableRow, event: DragEvent) {
     if (!dragRow.value) return;
     event.preventDefault();
-    dropRow.value = { id: row.id, position: 'inside' };
+    setDropRow({ id: row.id, position: 'inside' });
 }
 function onRowDrop(event: DragEvent) {
     event.preventDefault();
@@ -1891,6 +1903,18 @@ function onRowDragEnd() {
     armedRow.value = null;
 }
 const rowDrop = (rowId: string) => (dropRow.value?.id === rowId ? dropRow.value.position : undefined);
+/** dragover fires all the time: a new target only when row or position changed, else the whole table renders again */
+function setDropRow(next: { id: string; position: 'before' | 'after' | 'inside' } | null) {
+    const current = dropRow.value;
+    if (current?.id !== next?.id || current?.position !== next?.position) dropRow.value = next;
+}
+/** Leaving the row, not just moving between its cells (dragleave bubbles up from them) */
+function onRowDragLeave(event: DragEvent) {
+    if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) setDropRow(null);
+}
+/** canDropRow of the table (true without one) */
+const canDrop = (row: TableRow, target: TableRow, position: 'before' | 'after') =>
+    props.canDropRow?.(row.original, target.original, position) ?? true;
 
 // Batch mode: changed cells are collected (with their original value) until saved or discarded
 const pending = shallowRef<PendingChanges>({});
@@ -4095,7 +4119,7 @@ const toolbarSize = sizeOverrides('sm') as RecipeConfig;
                                     :aria-rowindex="virtualOn ? item.index + headerRows.length + 1 : undefined"
                                     :data-drop="dragRow ? rowDrop(item.row.id) : undefined"
                                     @dragover="reorderableRows ? onGroupDragOver(item.row, $event) : undefined"
-                                    @dragleave="reorderableRows ? (dropRow = null) : undefined"
+                                    @dragleave="reorderableRows ? onRowDragLeave($event) : undefined"
                                     @drop="reorderableRows ? onRowDrop($event) : undefined"
                                 >
                                     <td
@@ -4200,7 +4224,7 @@ const toolbarSize = sizeOverrides('sm') as RecipeConfig;
                                     @auxclick="onRowAuxClick(item.row, $event)"
                                     @dragstart="onRowDragStart(item.row, $event)"
                                     @dragover="onRowDragOver(item.row, $event)"
-                                    @dragleave="dropRow = null"
+                                    @dragleave="onRowDragLeave"
                                     @drop="onRowDrop"
                                     @dragend="onRowDragEnd"
                                 >

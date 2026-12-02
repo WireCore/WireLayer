@@ -1214,6 +1214,66 @@ describe.each(frameworks)('%s DataTable', (framework) => {
         expect(onReorder).toHaveBeenLastCalledWith(expect.objectContaining({ rowId: 'k8s-node-3', from: 2, to: 1 }));
     });
 
+    describe('dragging rows', () => {
+        const settle = () => new Promise((done) => setTimeout(done));
+        const rowOf = (name: string) => screen.getByRole('button', { name: `Move ${name}` }).closest('tr')!;
+        const startDrag = async (name: string) => {
+            fireEvent.pointerDown(screen.getByRole('button', { name: `Move ${name}` }));
+            await settle();
+            fireEvent.dragStart(rowOf(name), { dataTransfer: { setData: () => {}, effectAllowed: 'all' } });
+            await settle();
+        };
+
+        it('dragover again and again on the same row and position renders the table at most once', async () => {
+            const rows = Array.from({ length: 300 }, (_, index) => ({
+                id: `r${index}`,
+                name: `r${index}`,
+                location: 'Berlin',
+                load: index,
+            }));
+            const rowClass = vi.fn(() => undefined);
+            await render(framework, table({ data: rows, reorderableRows: true, rowClass }));
+            await startDrag('r0');
+            rowClass.mockClear();
+            for (let count = 0; count < 50; count++) {
+                fireEvent.dragOver(rowOf('r5'));
+                await settle();
+            }
+            // One render of every row (React may call rowClass twice per row); not 50
+            expect(rowClass.mock.calls.length).toBeLessThanOrEqual(2 * rows.length);
+        });
+
+        it('canDropRow: no drop and no reorder across the line; the arrow keys stop there', async () => {
+            const onReorder = vi.fn();
+            await render(
+                framework,
+                table({
+                    reorderableRows: true,
+                    onRowReorder: onReorder,
+                    canDropRow: (row: { location: string }, target: { location: string }) =>
+                        row.location === target.location,
+                })
+            );
+            // db-primary (Frankfurt) → k8s-node-3 (Nuremberg): locked
+            screen.getByRole('button', { name: 'Move db-primary' }).focus();
+            await userEvent.keyboard('{ArrowDown}');
+            expect(onReorder).not.toHaveBeenCalled();
+            await startDrag('web-01');
+            // fireEvent returns false when the handler called preventDefault (a drop is allowed there)
+            expect(fireEvent.dragOver(rowOf('k8s-node-3'))).toBe(true);
+            await settle();
+            fireEvent.drop(rowOf('k8s-node-3'));
+            await settle();
+            expect(onReorder).not.toHaveBeenCalled();
+            // Within Frankfurt: allowed
+            await startDrag('web-01');
+            expect(fireEvent.dragOver(rowOf('db-primary'))).toBe(false);
+            screen.getByRole('button', { name: 'Move web-01' }).focus();
+            await userEvent.keyboard('{ArrowDown}');
+            expect(onReorder).toHaveBeenLastCalledWith(expect.objectContaining({ rowId: 'web-01', from: 0, to: 1 }));
+        });
+    });
+
     it('selects one row with radio buttons, or a range with Shift', async () => {
         const onSelection = vi.fn();
         await render(
