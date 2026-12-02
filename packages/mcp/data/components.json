@@ -9606,6 +9606,12 @@
                     "description": "Rows can be moved with the drag handle (mouse or arrow keys)"
                 },
                 {
+                    "name": "canDropRow",
+                    "type": "(row: TData, target: TData, position: 'before' | 'after') => boolean",
+                    "optional": true,
+                    "description": "With reorderableRows: whether `row` may be dropped before or after `target` (e.g. only within its class). False: no drop line, no onRowReorder; the arrow keys of the drag handle stop there. Not used in tree tables"
+                },
+                {
                     "name": "onRowReorder",
                     "type": "(move: DataTableRowReorder<TData>) => void",
                     "optional": true,
@@ -9861,13 +9867,13 @@
                     "name": "empty",
                     "type": "ReactNode",
                     "optional": true,
-                    "description": "Shown when there are no rows"
+                    "description": "Shown when there is no data – e.g. an EmptyState with the next step (\"Add person\"); the toolbar stays. Filters or a search without hits show `noResults` / `noResultsText` (default \"No results\") instead"
                 },
                 {
                     "name": "noResults",
                     "type": "ReactNode",
                     "optional": true,
-                    "description": "Shown when the filters or the search leave no row (default: `empty`)"
+                    "description": "Shown when the filters or the search leave no row (default: `noResultsText`, else `empty`)"
                 },
                 {
                     "name": "loadingContent",
@@ -10323,6 +10329,12 @@
                         "description": "Rows can be moved with the drag handle (mouse or arrow keys) – reported via row-reorder"
                     },
                     {
+                        "name": "canDropRow",
+                        "type": "(row: T, target: T, position: 'before' | 'after') => boolean",
+                        "optional": true,
+                        "description": "With reorderableRows: whether `row` may be dropped before or after `target` (e.g. only within its class). False: no drop line, no row-reorder; the arrow keys of the drag handle stop there. Not used in tree tables"
+                    },
+                    {
                         "name": "rowNumbers",
                         "type": "boolean",
                         "optional": true,
@@ -10545,12 +10557,12 @@
                     {
                         "name": "empty",
                         "props": "",
-                        "description": "Shown when there are no rows"
+                        "description": "Shown when there is no data – e.g. an EmptyState with the next step (\"Add person\"); the toolbar stays. Filters or a search without hits show `noResults` / `noResultsText` (default \"No results\") instead"
                     },
                     {
                         "name": "noResults",
                         "props": "",
-                        "description": "Shown when the filters or the search leave no row (default: `empty`)"
+                        "description": "Shown when the filters or the search leave no row (default: `noResultsText`, else `empty`)"
                     },
                     {
                         "name": "loadingContent",
@@ -28499,6 +28511,12 @@
                     "description": "Name of the field for form submission (default \"q\")"
                 },
                 {
+                    "name": "as",
+                    "type": "'form' | 'div'",
+                    "optional": true,
+                    "description": "`form` (default): its own search form. `div` inside another form (e.g. a dialog's): no nested form, Enter only calls `onSubmit` and does not submit the outer form"
+                },
+                {
                     "name": "classes",
                     "type": "RecipeClasses<typeof searchFieldRecipe>",
                     "optional": true,
@@ -28584,6 +28602,12 @@
                         "type": "string",
                         "optional": true,
                         "description": "Name of the field for form submission (default \"q\")"
+                    },
+                    {
+                        "name": "as",
+                        "type": "'form' | 'div'",
+                        "optional": true,
+                        "description": "`form` (default): its own search form. `div` inside another form (e.g. a dialog's): no nested form, Enter only emits `submit` and does not submit the outer form"
                     },
                     {
                         "name": "classes",
