@@ -1225,7 +1225,8 @@ describe.each(frameworks)('%s DataTable', (framework) => {
         };
 
         it('dragover again and again on the same row and position renders the table at most once', async () => {
-            const rows = Array.from({ length: 300 }, (_, index) => ({
+            // 100 rows: without the fix 50 renders = 5000 rowClass calls, with it one render (jsdom is slow with more)
+            const rows = Array.from({ length: 100 }, (_, index) => ({
                 id: `r${index}`,
                 name: `r${index}`,
                 location: 'Berlin',
@@ -1241,7 +1242,7 @@ describe.each(frameworks)('%s DataTable', (framework) => {
             }
             // One render of every row (React may call rowClass twice per row); not 50
             expect(rowClass.mock.calls.length).toBeLessThanOrEqual(2 * rows.length);
-        });
+        }, 20_000);
 
         it('canDropRow: no drop and no reorder across the line; the arrow keys stop there', async () => {
             const onReorder = vi.fn();
