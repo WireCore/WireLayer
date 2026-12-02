@@ -1657,6 +1657,22 @@ describe.each(frameworks)('%s DataTable', (framework) => {
         expect(screen.getByRole('combobox', { name: 'Filter Level' })).toHaveTextContent('High');
     });
 
+    describe('own empty state', () => {
+        const addServer = { $slots: { empty: el('button', { type: 'button' }, 'Add server') } };
+
+        it('no data: the own content, the toolbar stays', async () => {
+            await render(framework, table({ data: [], search: true, ...addServer }));
+            expect(screen.getByRole('button', { name: 'Add server' })).toBeInTheDocument();
+            expect(screen.getByRole('searchbox', { name: 'Search Server' })).toBeInTheDocument();
+        });
+
+        it('a search without hits says "No results", not the next step of an empty table', async () => {
+            await render(framework, table({ search: true, globalFilter: 'zzz', ...addServer }));
+            expect(screen.getByText('No results')).toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Add server' })).not.toBeInTheDocument();
+        });
+    });
+
     it('filters can be hidden: no filter row with filterDisplay="none", a toggle button in the toolbar', async () => {
         const onShow = vi.fn();
         await render(

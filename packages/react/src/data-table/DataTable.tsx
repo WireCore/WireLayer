@@ -536,9 +536,12 @@ export interface DataTableProps<TData> extends Omit<
     toolbarStart?: ReactNode;
     /** Own controls at the end of the toolbar, before the built-in buttons (default size sm, like them) */
     toolbarEnd?: ReactNode;
-    /** Shown when there are no rows */
+    /**
+     * Shown when there is no data – e.g. an EmptyState with the next step ("Add person"); the toolbar stays. Filters or
+     * a search without hits show `noResults` / `noResultsText` (default "No results") instead
+     */
     empty?: ReactNode;
-    /** Shown when the filters or the search leave no row (default: `empty`) */
+    /** Shown when the filters or the search leave no row (default: `noResultsText`, else `empty`) */
     noResults?: ReactNode;
     /** Shown while loading without rows (default: spinner and "Loading") */
     loadingContent?: ReactNode;
@@ -3059,9 +3062,14 @@ export function DataTable<TData extends object>({
     // Loading: placeholder rows instead of the rows; messages without rows
     const skeleton = busy && loadingVariant === 'skeleton';
     const skeletonRows = Math.min(items.length || pageSize || 5, 50);
-    /** No row left by the filters or the search (not: no data) – only with noResults/noResultsText */
+    /**
+     * No row left by the filters or the search (not: no data) – with noResults/noResultsText, or next to an own `empty`
+     * (its next step, e.g. "Add person", is not the answer to a search without hits)
+     */
     const showNoResults =
-        filtering && (serverMode || data.length > 0) && (noResultsContent !== undefined || noResultsText !== undefined);
+        filtering &&
+        (serverMode || data.length > 0) &&
+        (noResultsContent !== undefined || noResultsText !== undefined || empty !== undefined);
 
     // Status bar: rows, filtered, selected and the totals of the selected numbers
     const statusTotals = (() => {
@@ -3372,7 +3380,11 @@ export function DataTable<TData extends object>({
                                 </span>
                             ))
                         ) : showNoResults ? (
-                            (noResultsContent ?? noResultsText ?? emptyText ?? translations.common.empty)
+                            (noResultsContent ??
+                            noResultsText ??
+                            (empty !== undefined
+                                ? translations.common.noResults
+                                : (emptyText ?? translations.common.empty)))
                         ) : (
                             (empty ?? emptyText ?? translations.common.empty)
                         )}
