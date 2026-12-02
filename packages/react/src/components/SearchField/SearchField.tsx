@@ -5,7 +5,7 @@ import {
     type Size,
 } from '@wirecore/wirelayer-recipes';
 import { Search } from 'lucide-react';
-import { useState, type ComponentProps, type ElementType, type KeyboardEvent } from 'react';
+import { useState, type ComponentProps, type ElementType, type FormEvent, type KeyboardEvent } from 'react';
 import { Autocomplete } from '../Autocomplete/Autocomplete.js';
 import { Input } from '../Input/Input.js';
 import { useTranslations } from '../LocaleProvider/LocaleProvider.js';
@@ -108,7 +108,7 @@ export function SearchField({
             className={styles.base({ class: className })}
             role="search"
             aria-label={accessibleName}
-            onSubmit={(event) => {
+            onSubmit={(event: FormEvent) => {
                 event.preventDefault();
                 onSubmit?.(text, scope);
             }}
