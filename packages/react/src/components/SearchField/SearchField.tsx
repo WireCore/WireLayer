@@ -5,7 +5,7 @@ import {
     type Size,
 } from '@wirecore/wirelayer-recipes';
 import { Search } from 'lucide-react';
-import { useState, type ComponentProps, type KeyboardEvent } from 'react';
+import { useState, type ComponentProps, type ElementType, type KeyboardEvent } from 'react';
 import { Autocomplete } from '../Autocomplete/Autocomplete.js';
 import { Input } from '../Input/Input.js';
 import { useTranslations } from '../LocaleProvider/LocaleProvider.js';
@@ -41,6 +41,11 @@ export interface SearchFieldProps extends Omit<ComponentProps<'form'>, 'onSubmit
     disabled?: boolean;
     /** Name of the field for form submission (default "q") */
     name?: string;
+    /**
+     * `form` (default): its own search form. `div` inside another form (e.g. a dialog's): no nested form, Enter only
+     * calls `onSubmit` and does not submit the outer form
+     */
+    as?: 'form' | 'div';
     /** Extra classes per part of the component, e.g. { base: "…" } (see the recipe) */
     classes?: RecipeClasses<typeof searchFieldRecipe>;
 }
@@ -65,6 +70,7 @@ export function SearchField({
     size,
     disabled,
     name = 'q',
+    as = 'form',
     className,
     ...props
 }: SearchFieldProps) {
@@ -81,14 +87,23 @@ export function SearchField({
     // Escape empties a filled field (and stops there, so a dialog around stays open)
     const onKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
         const target = event.target as HTMLInputElement;
+        // As a div there is no form to submit: Enter searches, the outer form is not submitted (unless a suggestion took it)
+        if (as === 'div' && event.key === 'Enter' && target.tagName === 'INPUT' && !event.defaultPrevented) {
+            if (event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            onSubmit?.(text, scope);
+            return;
+        }
         if (event.key !== 'Escape' || target.tagName !== 'INPUT' || !target.value) return;
         event.preventDefault();
         event.stopPropagation();
         setTextControlValue(target);
         onClear?.();
     };
+    // The props of the form also fit the div (role, aria, events)
+    const Root = as as ElementType;
     return (
-        <form
+        <Root
             {...props}
             className={styles.base({ class: className })}
             role="search"
@@ -143,6 +158,6 @@ export function SearchField({
                     classes={{ control: styles.control() }}
                 />
             )}
-        </form>
+        </Root>
     );
 }

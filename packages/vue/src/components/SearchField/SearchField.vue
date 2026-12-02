@@ -36,6 +36,11 @@ export interface SearchFieldProps {
     disabled?: boolean;
     /** Name of the field for form submission (default "q") */
     name?: string;
+    /**
+     * `form` (default): its own search form. `div` inside another form (e.g. a dialog's): no nested form, Enter only
+     * emits `submit` and does not submit the outer form
+     */
+    as?: 'form' | 'div';
     /** Extra classes per part of the component, e.g. { base: "…" } (see the recipe) */
     classes?: RecipeClasses<typeof searchFieldRecipe>;
 }
@@ -46,6 +51,7 @@ const props = withDefaults(defineProps<SearchFieldProps>(), {
     defaultValue: '',
     scope: undefined,
     name: 'q',
+    as: 'form',
 });
 const searchField = useRecipe('searchField', searchFieldRecipe, () => props.classes);
 const emit = defineEmits<{
@@ -74,6 +80,13 @@ function submit() {
 // Escape empties a filled field (and stops there, so a dialog around stays open)
 function onKeydown(event: KeyboardEvent) {
     const target = event.target as HTMLInputElement;
+    // As a div there is no form to submit: Enter searches, the outer form is not submitted (unless a suggestion took it)
+    if (props.as === 'div' && event.key === 'Enter' && target.tagName === 'INPUT' && !event.defaultPrevented) {
+        if (event.isComposing) return;
+        event.preventDefault();
+        submit();
+        return;
+    }
     if (event.key !== 'Escape' || target.tagName !== 'INPUT' || !target.value) return;
     event.preventDefault();
     event.stopPropagation();
@@ -84,7 +97,8 @@ function onKeydown(event: KeyboardEvent) {
 
 <template>
     <!-- A search form (role="search"): optional area, field with magnifier, clear button and spinner; Enter searches -->
-    <form
+    <component
+        :is="as"
         v-bind="{ ...attrs, class: styles.base({ class: normalizeClass(attrs.class) }) }"
         role="search"
         :aria-label="name"
@@ -133,5 +147,5 @@ function onKeydown(event: KeyboardEvent) {
             :classes="{ control: styles.control() }"
             @update:model-value="setText"
         />
-    </form>
+    </component>
 </template>
