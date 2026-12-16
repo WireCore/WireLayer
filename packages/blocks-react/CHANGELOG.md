@@ -1,5 +1,16 @@
 # @wirecore/wirelayer-blocks-react
 
+## 0.2.21
+
+### Patch Changes
+
+- Updated dependencies [81df68a]
+- Updated dependencies [7dad297]
+- Updated dependencies [5bd0d02]
+- Updated dependencies [54fa015]
+    - @wirecore/wirelayer-react@0.21.0
+    - @wirecore/wirelayer-recipes@0.19.0
+
 ## 0.2.20
 
 ### Patch Changes

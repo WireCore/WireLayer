@@ -1,5 +1,12 @@
 # @wirecore/wirelayer-native
 
+## 0.13.2
+
+### Patch Changes
+
+- Updated dependencies [5bd0d02]
+    - @wirecore/wirelayer-recipes@0.19.0
+
 ## 0.13.1
 
 ### Patch Changes

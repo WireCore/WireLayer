@@ -1,5 +1,25 @@
 # @wirecore/wirelayer-react
 
+## 0.21.0
+
+### Minor Changes
+
+- 81df68a: CopyButton: the event `copied` (React: `onCopied`) reports the copy when the check appears, e.g. to note when the value
+  was last used.
+- 5bd0d02: NativeSelect: `group` on an item puts it into an `<optgroup>` with that heading; groups follow the order of their first
+  appearance, items without a group stay where they are (like Select). `groupListOptions` takes any options with `group`.
+
+### Patch Changes
+
+- 7dad297: DatePicker, MonthPicker, YearPicker and DateRangePicker: `aria-describedby` reaches the date fields (next to the
+  description of a surrounding Field), so a hint like "Required" outside a Field is read with the field. Before, it was
+  dropped.
+- 54fa015: Switch: when controlled and the app refuses a change (`checked` stays the same), the hidden checkbox goes back to
+  `checked`. Before, it stayed ticked while the switch showed "off", so the next click reported `false` and seemed to do
+  nothing.
+- Updated dependencies [5bd0d02]
+    - @wirecore/wirelayer-recipes@0.19.0
+
 ## 0.20.0
 
 ### Minor Changes
