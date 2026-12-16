@@ -536,8 +536,41 @@ describe.each(frameworks)('%s', (framework) => {
             await userEvent.click(within(group).getByRole('checkbox', { name: 'E-Mail' }));
             await userEvent.click(within(group).getByRole('checkbox', { name: 'SMS' }));
             expect(onChange).toHaveBeenLastCalledWith(['mail', 'sms']);
+            await tick(10);
+            expect(within(group).getByRole('checkbox', { name: 'SMS' })).toBeChecked();
             expect(within(group).getByRole('checkbox', { name: 'Push' })).toBeDisabled();
             expect(within(group).getByRole('status')).toHaveTextContent('At most 2 can be selected');
+        });
+
+        it.each([
+            ['Checkbox', (value: string, name: string) => el('Checkbox', { value }, name)],
+            ['CheckboxCard', (value: string, title: string) => el('CheckboxCard', { value, title })],
+        ])('CheckboxGroup controlled (%s): the inputs follow the value when the change is refused', async (_, item) => {
+            const onChange = vi.fn();
+            await render(
+                framework,
+                el(
+                    'CheckboxGroup',
+                    {
+                        label: 'Channels',
+                        [framework === 'vue' ? 'modelValue' : 'value']: ['mail'],
+                        [onModel]: onChange,
+                    },
+                    item('mail', 'E-Mail'),
+                    item('push', 'Push')
+                )
+            );
+            const mail = screen.getByRole<HTMLInputElement>('checkbox', { name: 'E-Mail' });
+            const push = screen.getByRole<HTMLInputElement>('checkbox', { name: 'Push' });
+            await userEvent.click(push);
+            expect(onChange).toHaveBeenLastCalledWith(['mail', 'push']);
+            await userEvent.click(mail);
+            expect(onChange).toHaveBeenLastCalledWith([]);
+            await waitFor(() => expect(push.checked).toBe(false));
+            expect(mail.checked).toBe(true);
+            await userEvent.click(push);
+            expect(onChange).toHaveBeenCalledTimes(3);
+            expect(onChange).toHaveBeenLastCalledWith(['mail', 'push']);
         });
 
         it('CheckboxCard and RadioCard: title names the control, description and price describe it', async () => {

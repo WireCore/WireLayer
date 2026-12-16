@@ -381,6 +381,18 @@ describe.each(frameworks)('%s', (framework) => {
             }
         );
 
+        it('CheckboxCard controlled: the input follows checked when the change is refused', async () => {
+            const onChange = vi.fn();
+            await render(framework, el('CheckboxCard', { title: 'Backup', checked: false, [onChecked]: onChange }));
+            const card = screen.getByRole<HTMLInputElement>('checkbox', { name: 'Backup' });
+            await userEvent.click(card);
+            expect(onChange).toHaveBeenLastCalledWith(true);
+            await waitFor(() => expect(card.checked).toBe(false));
+            await userEvent.click(card);
+            expect(onChange).toHaveBeenCalledTimes(2);
+            expect(onChange).toHaveBeenLastCalledWith(true);
+        });
+
         it('cannot be toggled while disabled', async () => {
             await render(framework, el('Checkbox', { disabled: true }, 'Locked'));
             const checkbox = screen.getByRole('checkbox', { name: 'Locked' });

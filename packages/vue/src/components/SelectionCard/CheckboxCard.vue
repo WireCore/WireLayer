@@ -5,6 +5,7 @@ import { Check } from '@lucide/vue';
 import { controlIds, selectionCard as selectionCardRecipe, type RecipeClasses } from '@wirecore/wirelayer-recipes';
 import { computed, useAttrs, useId, type Component } from 'vue';
 import { splitAttrs } from '../../utils/attrs.js';
+import { useCheckedInputSync } from '../../utils/checkbox-input.js';
 import { useRecipe } from '../../recipes.js';
 import type { CheckedState } from '../Checkbox/Checkbox.vue';
 
@@ -55,6 +56,7 @@ const field = useFieldContext();
 const ids = computed(() =>
     controlIds(props.id, 'hiddenInput', { label: field?.value.ids.label, hiddenInput: field?.value.ids.control })
 );
+const syncInput = useCheckedInputSync(props);
 </script>
 
 <template>
@@ -86,6 +88,6 @@ const ids = computed(() =>
         <Checkbox.Control :class="styles.control()">
             <Checkbox.Indicator><Check :class="styles.controlIcon()" aria-hidden="true" /></Checkbox.Indicator>
         </Checkbox.Control>
-        <Checkbox.HiddenInput v-bind="split.rest" :aria-describedby="describedBy" />
+        <Checkbox.HiddenInput v-bind="split.rest" :aria-describedby="describedBy" @click="syncInput" />
     </Checkbox.Root>
 </template>

@@ -3,8 +3,9 @@ import { Checkbox } from '@ark-ui/vue/checkbox';
 import { useFieldContext } from '@ark-ui/vue/field';
 import { Check, Minus } from '@lucide/vue';
 import { controlIds, checkbox as checkboxRecipe, type RecipeClasses } from '@wirecore/wirelayer-recipes';
-import { computed, nextTick, useAttrs } from 'vue';
+import { computed, useAttrs } from 'vue';
 import { splitAttrs } from '../../utils/attrs.js';
+import { useCheckedInputSync } from '../../utils/checkbox-input.js';
 import { useRecipe } from '../../recipes.js';
 
 export type CheckedState = boolean | 'indeterminate';
@@ -47,15 +48,7 @@ const field = useFieldContext();
 const ids = computed(() =>
     controlIds(props.id, 'hiddenInput', { label: field?.value.ids.label, hiddenInput: field?.value.ids.control })
 );
-// Controlled: the browser ticks the input even when the app refuses the change; put it back after the update
-function syncInput(event: MouseEvent) {
-    const input = event.currentTarget as HTMLInputElement;
-    nextTick(() => {
-        if (props.checked === undefined) return;
-        input.checked = props.checked === true;
-        input.indeterminate = props.checked === 'indeterminate';
-    });
-}
+const syncInput = useCheckedInputSync(props);
 </script>
 
 <template>
