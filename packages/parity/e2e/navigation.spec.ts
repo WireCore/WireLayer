@@ -27,6 +27,8 @@ test.describe('Select', () => {
         await page.getByRole('combobox', { name: 'Service' }).focus();
         await page.keyboard.press('Enter');
         await expect(page.getByRole('listbox')).toBeVisible();
+        // Ark highlights an option a frame after opening – ArrowDown before that would be overridden
+        await expect(page.locator('[role=option][data-highlighted]')).toHaveCount(1);
         // A new highlight renders the Select again – in Vue that patched Ark's inline z-index away
         await page.keyboard.press('ArrowDown');
         await expect(page.getByRole('option', { name: 'Cloud & DevOps' })).toHaveAttribute('data-highlighted', '');
