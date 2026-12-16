@@ -1,4 +1,4 @@
-import { Checkbox as ArkCheckbox } from '@ark-ui/react/checkbox';
+import { Checkbox as ArkCheckbox, useCheckboxGroupContext } from '@ark-ui/react/checkbox';
 import { useFieldContext } from '@ark-ui/react/field';
 import { controlIds, checkbox as checkboxRecipe, type RecipeClasses } from '@wirecore/wirelayer-recipes';
 import { Check, Minus } from 'lucide-react';
@@ -26,6 +26,21 @@ export interface CheckboxProps<C extends CheckedState = CheckedState> extends Om
     classes?: RecipeClasses<typeof checkboxRecipe>;
 }
 
+/**
+ * Controlled (alone or by a CheckboxGroup): the browser ticks the hidden input even when the app refuses the change –
+ * the returned function puts it back after the update
+ */
+export function useCheckedInputSync(checked: CheckedState | undefined, value: string | undefined) {
+    const group = useCheckboxGroupContext();
+    const latest = useLatest(group && value !== undefined ? group.isChecked(value) : checked);
+    return (input: HTMLInputElement) =>
+        setTimeout(() => {
+            if (latest.current === undefined) return;
+            input.checked = latest.current === true;
+            input.indeterminate = latest.current === 'indeterminate';
+        });
+}
+
 /** Checkbox with label (also indeterminate), works inside Field */
 export function Checkbox<C extends CheckedState = CheckedState>({
     classes,
@@ -47,7 +62,7 @@ export function Checkbox<C extends CheckedState = CheckedState>({
     const styles = checkbox();
     // An own id goes to the hidden input through Ark (it finds the input by its id)
     const field = useFieldContext();
-    const controlled = useLatest(checked);
+    const syncInput = useCheckedInputSync(checked, value);
     return (
         <ArkCheckbox.Root
             className={styles.base({ class: className })}
@@ -75,13 +90,7 @@ export function Checkbox<C extends CheckedState = CheckedState>({
                 {...props}
                 onClick={(event) => {
                     props.onClick?.(event);
-                    // Controlled: the browser ticks the input even when the app refuses the change; put it back
-                    const input = event.currentTarget;
-                    setTimeout(() => {
-                        if (controlled.current === undefined) return;
-                        input.checked = controlled.current === true;
-                        input.indeterminate = controlled.current === 'indeterminate';
-                    });
+                    syncInput(event.currentTarget);
                 }}
             />
         </ArkCheckbox.Root>

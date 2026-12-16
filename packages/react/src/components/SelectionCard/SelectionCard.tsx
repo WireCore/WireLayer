@@ -5,7 +5,7 @@ import { controlIds, selectionCard as selectionCardRecipe, type RecipeClasses } 
 import { Check } from 'lucide-react';
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import type { IconComponent } from '../../types.js';
-import type { CheckedState } from '../Checkbox/Checkbox.js';
+import { useCheckedInputSync, type CheckedState } from '../Checkbox/Checkbox.js';
 import { useRecipe } from '../RecipesProvider/RecipesProvider.js';
 
 interface CardContent {
@@ -64,6 +64,7 @@ export function CheckboxCard({
     const field = useFieldContext();
     const describedBy =
         [description && `${uid}description`, price && `${uid}price`].filter(Boolean).join(' ') || undefined;
+    const syncInput = useCheckedInputSync(checked, value);
     return (
         <ArkCheckbox.Root
             className={styles.base({ class: className })}
@@ -104,7 +105,14 @@ export function CheckboxCard({
                     <Check className={styles.controlIcon()} aria-hidden="true" />
                 </ArkCheckbox.Indicator>
             </ArkCheckbox.Control>
-            <ArkCheckbox.HiddenInput {...props} aria-describedby={describedBy} />
+            <ArkCheckbox.HiddenInput
+                {...props}
+                aria-describedby={describedBy}
+                onClick={(event) => {
+                    props.onClick?.(event);
+                    syncInput(event.currentTarget);
+                }}
+            />
         </ArkCheckbox.Root>
     );
 }
