@@ -2,6 +2,7 @@ import { useFieldContext } from '@ark-ui/react/field';
 import { Switch as ArkSwitch } from '@ark-ui/react/switch';
 import { controlIds, switchControl as switchControlRecipe, type RecipeClasses } from '@wirecore/wirelayer-recipes';
 import { useContext, useId, type ComponentProps, type ReactNode } from 'react';
+import { useLatest } from '../../hooks/state.js';
 import type { IconComponent } from '../../types.js';
 import { useRecipe } from '../RecipesProvider/RecipesProvider.js';
 import { SwitchGroupContext } from '../SwitchGroup/context.js';
@@ -71,6 +72,7 @@ export function Switch({
             : undefined;
     const describedBy =
         [description && descriptionId, props['aria-describedby']].filter(Boolean).join(' ') || undefined;
+    const controlled = useLatest(grouped ? grouped.checked : checked);
 
     return (
         <ArkSwitch.Root
@@ -134,7 +136,19 @@ export function Switch({
                 )}
             </ArkSwitch.Control>
             {/* Ark renders a plain checkbox; role="switch" makes screen readers announce it as a switch */}
-            <ArkSwitch.HiddenInput {...props} role="switch" aria-describedby={describedBy} />
+            <ArkSwitch.HiddenInput
+                {...props}
+                role="switch"
+                aria-describedby={describedBy}
+                onClick={(event) => {
+                    props.onClick?.(event);
+                    // Controlled: the browser ticks the input even when the app refuses the change; put it back
+                    const input = event.currentTarget;
+                    setTimeout(() => {
+                        if (controlled.current !== undefined) input.checked = controlled.current;
+                    });
+                }}
+            />
         </ArkSwitch.Root>
     );
 }

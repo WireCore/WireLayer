@@ -384,6 +384,18 @@ describe.each(frameworks)('%s', (framework) => {
             expect(toggle).toBeChecked();
             expect(onChange).toHaveBeenLastCalledWith(true);
         });
+
+        it('controlled: the input follows checked when the change is refused', async () => {
+            const onChange = vi.fn();
+            await render(framework, el('Switch', { checked: false, [onChecked]: onChange }, 'SSH agent'));
+            const toggle = screen.getByRole('switch', { name: 'SSH agent' });
+            await userEvent.click(toggle);
+            expect(onChange).toHaveBeenLastCalledWith(true);
+            await waitFor(() => expect(toggle).not.toBeChecked());
+            await userEvent.click(toggle);
+            expect(onChange).toHaveBeenCalledTimes(2);
+            expect(onChange).toHaveBeenLastCalledWith(true);
+        });
     });
 
     describe('RadioGroup', () => {
