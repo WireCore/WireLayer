@@ -11,6 +11,24 @@ const paste = (element: Element, text: string) => fireEvent.paste(element, { cli
 describe.each(frameworks)('%s', (framework) => {
     const onValue = framework === 'vue' ? 'onUpdate:modelValue' : 'onValueChange';
 
+    it.each(['DatePicker', 'MonthPicker', 'YearPicker', 'DateRangePicker'] as const)(
+        '%s passes aria-describedby on to its dates',
+        async (type) => {
+            await render(
+                framework,
+                el(
+                    'div',
+                    {},
+                    el('span', { id: 'hint' }, 'Required'),
+                    el(type, { 'aria-label': 'Expires', 'aria-describedby': 'hint' })
+                )
+            );
+            for (const group of screen.getAllByRole('group', { name: /^Expires/ })) {
+                expect(group).toHaveAccessibleDescription('Required');
+            }
+        }
+    );
+
     describe('DatePicker', () => {
         it('takes a Date and hands out Dates with valueType "date"; pasted German dates are read', async () => {
             const change = vi.fn();

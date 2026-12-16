@@ -2,7 +2,7 @@
 import { Field } from '@ark-ui/vue/field';
 import { CircleCheck } from '@lucide/vue';
 import { field as fieldRecipe, type RecipeClasses } from '@wirecore/wirelayer-recipes';
-import { computed, normalizeClass, provide, useAttrs } from 'vue';
+import { computed, normalizeClass, onBeforeUpdate, provide, reactive, useAttrs } from 'vue';
 import { useTranslations } from '../../locale.js';
 import { useRecipe } from '../../recipes.js';
 import { fieldStatusKey } from './context.js';
@@ -55,11 +55,16 @@ const field = useRecipe('field', fieldRecipe, () => props.classes);
 const translations = useTranslations();
 const attrs = useAttrs();
 const styles = field();
+// Slots are not reactive: one that comes later (v-if) is read again before the update, so the computeds see it
+const filled = reactive({ label: false, error: false, success: false });
+const readSlots = () => Object.assign(filled, { label: !!slots.label, error: !!slots.error, success: !!slots.success });
+readSlots();
+onBeforeUpdate(readSlots);
 // A slot counts like its prop
-const hasLabel = () => !!props.label || !!slots.label;
-const hasError = () => !!props.error || !!slots.error;
+const hasLabel = () => !!props.label || filled.label;
+const hasError = () => !!props.error || filled.error;
 const isInvalid = computed(() => props.invalid || hasError());
-const showSuccess = computed(() => (!!props.success || !!slots.success) && !isInvalid.value);
+const showSuccess = computed(() => (!!props.success || filled.success) && !isInvalid.value);
 provide(
     fieldStatusKey,
     computed(() => ({ success: showSuccess.value, labelled: hasLabel() }))

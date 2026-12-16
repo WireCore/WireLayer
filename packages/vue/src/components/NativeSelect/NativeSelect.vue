@@ -1,7 +1,12 @@
 <script setup lang="ts" generic="V extends string | number = string, P extends string | undefined = undefined">
 import { Field, useFieldContext } from '@ark-ui/vue/field';
 import { ChevronDown } from '@lucide/vue';
-import { nativeSelect as nativeSelectRecipe, type RecipeClasses, type Size } from '@wirecore/wirelayer-recipes';
+import {
+    groupListOptions,
+    nativeSelect as nativeSelectRecipe,
+    type RecipeClasses,
+    type Size,
+} from '@wirecore/wirelayer-recipes';
 import { computed, useAttrs } from 'vue';
 import { splitAttrs } from '../../utils/attrs.js';
 import { useRecipe } from '../../recipes.js';
@@ -11,6 +16,8 @@ export interface NativeSelectOption<V extends string | number = string> {
     value: V;
     label: string;
     disabled?: boolean;
+    /** Heading of an `<optgroup>`; options are listed per group, in the order of the first appearance */
+    group?: string;
 }
 
 /**
@@ -44,6 +51,7 @@ const attrs = useAttrs();
 const split = computed(() => splitAttrs(attrs));
 const field = useFieldContext();
 const styles = computed(() => nativeSelect({ size: props.size }));
+const groups = computed(() => groupListOptions(props.items));
 // Ark's Field passes readOnly, which a <select> does not have (Vue would write readonly="false"); null removes it
 const noReadonly = null as unknown as undefined;
 // The option's value with its type (a number stays a number); the placeholder gives ''
@@ -69,9 +77,28 @@ function onChange(event: Event) {
             @change="onChange"
         >
             <option v-if="placeholder" value="">{{ placeholder }}</option>
-            <option v-for="item in items" :key="item.value" :value="item.value" :disabled="item.disabled">
-                {{ item.label }}
-            </option>
+            <template v-for="(group, index) in groups" :key="group.label ?? index">
+                <optgroup v-if="group.label !== undefined" :label="group.label">
+                    <option
+                        v-for="item in group.options"
+                        :key="item.value"
+                        :value="item.value"
+                        :disabled="item.disabled"
+                    >
+                        {{ item.label }}
+                    </option>
+                </optgroup>
+                <template v-else>
+                    <option
+                        v-for="item in group.options"
+                        :key="item.value"
+                        :value="item.value"
+                        :disabled="item.disabled"
+                    >
+                        {{ item.label }}
+                    </option>
+                </template>
+            </template>
         </Field.Select>
         <ChevronDown :class="styles.icon()" aria-hidden="true" />
     </div>

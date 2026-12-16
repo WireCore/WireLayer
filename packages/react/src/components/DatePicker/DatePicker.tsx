@@ -71,6 +71,8 @@ export interface DatePickerProps<T extends DatePickerValue = string | null> {
     renderDay?: RenderDay;
     /** Accessible name without a surrounding Field */
     'aria-label'?: string;
+    /** Ids of elements that describe the field, e.g. a hint below it */
+    'aria-describedby'?: string;
     /** Id of the field – the (first) date gets it; a `<label for>` cannot name it, use a Field or aria-label */
     id?: string;
     className?: string;
@@ -93,6 +95,7 @@ export function DatePicker<T extends DatePickerValue = string | null>({
     excludeDates,
     locale: localeProp,
     'aria-label': ariaLabel,
+    'aria-describedby': ariaDescribedby,
     id,
     clearable = true,
     highlightToday = true,
@@ -128,6 +131,7 @@ export function DatePicker<T extends DatePickerValue = string | null>({
             isDateUnavailable={unavailableDates(isDateUnavailable, excludeDates)}
             locale={locale}
             label={ariaLabel}
+            describedby={ariaDescribedby}
             ownId={id}
             hideClear={!clearable}
             plainToday={!highlightToday}

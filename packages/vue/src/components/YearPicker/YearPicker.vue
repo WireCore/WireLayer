@@ -61,6 +61,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: T] }>();
 const attrs = useAttrs();
 const split = computed(() => splitAttrs(attrs));
 const ariaLabel = computed(() => split.value.rest['aria-label'] as string | undefined);
+const ariaDescribedby = computed(() => split.value.rest['aria-describedby'] as string | undefined);
 useLabelForWarning('YearPicker', () => props.id);
 
 // The value is the first day of the year; the field and calendar show the year only
@@ -118,6 +119,7 @@ const calendarPresets = computed<CalendarPreset[] | undefined>(() =>
         :name="name"
         :presets="calendarPresets"
         :label="ariaLabel"
+        :describedby="ariaDescribedby"
         :own-id="id"
         :placeholder="placeholder"
         :classes="classes"

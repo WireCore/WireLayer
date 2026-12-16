@@ -1,7 +1,12 @@
 import { Field, useFieldContext } from '@ark-ui/react/field';
-import { nativeSelect as nativeSelectRecipe, type Size, type RecipeClasses } from '@wirecore/wirelayer-recipes';
+import {
+    groupListOptions,
+    nativeSelect as nativeSelectRecipe,
+    type Size,
+    type RecipeClasses,
+} from '@wirecore/wirelayer-recipes';
 import { ChevronDown } from 'lucide-react';
-import type { ComponentProps } from 'react';
+import { Fragment, type ComponentProps } from 'react';
 import { useRecipe } from '../RecipesProvider/RecipesProvider.js';
 
 export interface NativeSelectOption<V extends string | number = string> {
@@ -9,6 +14,8 @@ export interface NativeSelectOption<V extends string | number = string> {
     value: V;
     label: string;
     disabled?: boolean;
+    /** Heading of an `<optgroup>`; options are listed per group, in the order of the first appearance */
+    group?: string;
 }
 
 /**
@@ -64,11 +71,20 @@ export function NativeSelect<V extends string | number = string, P extends strin
                 }}
             >
                 {placeholder && <option value="">{placeholder}</option>}
-                {items.map((item) => (
-                    <option key={item.value} value={item.value} disabled={item.disabled}>
-                        {item.label}
-                    </option>
-                ))}
+                {groupListOptions(items).map((group, index) => {
+                    const options = group.options.map((item) => (
+                        <option key={item.value} value={item.value} disabled={item.disabled}>
+                            {item.label}
+                        </option>
+                    ));
+                    return group.label === undefined ? (
+                        <Fragment key={index}>{options}</Fragment>
+                    ) : (
+                        <optgroup key={group.label} label={group.label}>
+                            {options}
+                        </optgroup>
+                    );
+                })}
             </Field.Select>
             <ChevronDown className={styles.icon()} aria-hidden="true" />
         </div>

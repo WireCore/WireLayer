@@ -2,7 +2,7 @@
 import { useFieldContext } from '@ark-ui/vue/field';
 import { Switch } from '@ark-ui/vue/switch';
 import { controlIds, type RecipeClasses, switchControl as switchControlRecipe } from '@wirecore/wirelayer-recipes';
-import { computed, inject, useAttrs, useId, type Component } from 'vue';
+import { computed, inject, nextTick, useAttrs, useId, type Component } from 'vue';
 import { switchGroupKey } from '../SwitchGroup/context.js';
 import { splitAttrs } from '../../utils/attrs.js';
 import { useRecipe } from '../../recipes.js';
@@ -74,6 +74,14 @@ function onChecked(checked: boolean) {
     if (inGroup.value) group!.value.setChecked(props.value!, checked);
     emit('update:checked', checked);
 }
+// Controlled: the browser ticks the input even when the app refuses the change; put it back after the update
+function syncInput(event: MouseEvent) {
+    const input = event.currentTarget as HTMLInputElement;
+    nextTick(() => {
+        const checked = inGroup.value ? groupProps.value.checked : props.checked;
+        if (checked !== undefined) input.checked = checked;
+    });
+}
 
 // An own id goes to the hidden input through Ark (it finds the input by its id)
 const field = useFieldContext();
@@ -132,6 +140,6 @@ const describedBy = computed(
             <Switch.Thumb v-else :class="styles.thumb()" />
         </Switch.Control>
         <!-- Ark renders a plain checkbox; role="switch" makes screen readers announce it as a switch -->
-        <Switch.HiddenInput v-bind="split.rest" role="switch" :aria-describedby="describedBy" />
+        <Switch.HiddenInput v-bind="split.rest" role="switch" :aria-describedby="describedBy" @click="syncInput" />
     </Switch.Root>
 </template>
