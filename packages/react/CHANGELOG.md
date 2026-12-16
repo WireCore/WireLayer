@@ -1,5 +1,13 @@
 # @wirecore/wirelayer-react
 
+## 0.21.1
+
+### Patch Changes
+
+- 84a52e6: Checkbox: when controlled and the app refuses a change (`checked` stays the same), the hidden checkbox goes back to
+  `checked`, also to `indeterminate`. Before, it stayed ticked while the box showed unchecked, so the next click
+  reported `false` and seemed to do nothing (like Switch in 0.21.0).
+
 ## 0.21.0
 
 ### Minor Changes
