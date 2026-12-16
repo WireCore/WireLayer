@@ -144,6 +144,30 @@ describe.each(frameworks)('%s', (framework) => {
             await userEvent.selectOptions(screen.getByRole('combobox', { name: 'City' }), 'Vienna');
             expect(onChange).toHaveBeenLastCalledWith('vie');
         });
+
+        it('NativeSelect puts options with a group into an optgroup, in the order of the first appearance', async () => {
+            await render(
+                framework,
+                el('NativeSelect', {
+                    'aria-label': 'Type',
+                    items: [
+                        { value: 'login', label: 'Login' },
+                        { value: 'mine', label: 'Server', group: 'Own templates' },
+                        { value: 'org', label: 'VPN', group: 'Org templates' },
+                        { value: 'mine2', label: 'Router', group: 'Own templates' },
+                    ],
+                })
+            );
+            const select = screen.getByRole('combobox', { name: 'Type' });
+            const groups = within(select).getAllByRole('group');
+            expect(groups.map((group) => group.getAttribute('label'))).toEqual(['Own templates', 'Org templates']);
+            expect(
+                within(groups[0]!)
+                    .getAllByRole('option')
+                    .map((option) => option.textContent?.trim())
+            ).toEqual(['Server', 'Router']);
+            expect(select.firstElementChild).toHaveTextContent('Login');
+        });
     });
 
     describe('Select and Combobox in a dialog with window shortcuts', () => {

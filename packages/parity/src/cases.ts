@@ -2510,6 +2510,18 @@ export const cases: [string, El][] = [
             ],
         }),
     ],
+    [
+        'NativeSelect groups',
+        el('NativeSelect', {
+            'aria-label': 'Type',
+            placeholder: 'Choose',
+            items: [
+                { value: 'login', label: 'Login' },
+                { value: 'server', label: 'Server', group: 'Own templates' },
+                { value: 'vpn', label: 'VPN', group: 'Org templates', disabled: true },
+            ],
+        }),
+    ],
     ['Spoiler', el('Spoiler', { maxHeight: 60 }, el('p', {}, 'Long text'))],
     ['Highlight', el('p', {}, el('Highlight', { text: 'Server web-01, Backup-Server', query: 'server' }))],
     [

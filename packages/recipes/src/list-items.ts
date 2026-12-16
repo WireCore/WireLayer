@@ -109,11 +109,14 @@ export function toListOptions<T>(items: readonly T[], accessors: ListItemAccesso
 
 /**
  * Groups options under their group heading, in the order of the first appearance of each group. Options without a
- * group stay where they are. Ark's collection must follow this order (keyboard navigation follows the DOM).
+ * group stay where they are. Ark's collection must follow this order (keyboard navigation follows the DOM). Takes any
+ * options with `group` (also NativeSelect's)
  */
-export function groupListOptions<T>(options: readonly ListOption<T>[]): ListGroup<T>[] {
-    const groups: ListGroup<T>[] = [];
-    const named = new Map<string, ListGroup<T>>();
+export function groupListOptions<T, O extends { group?: string } = ListOption<T>>(
+    options: readonly O[]
+): { label: string | undefined; options: O[] }[] {
+    const groups: { label: string | undefined; options: O[] }[] = [];
+    const named = new Map<string, { label: string | undefined; options: O[] }>();
     for (const option of options) {
         if (option.group === undefined) {
             const last = groups.at(-1);
