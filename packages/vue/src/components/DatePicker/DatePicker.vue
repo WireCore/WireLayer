@@ -99,6 +99,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: T] }>();
 const attrs = useAttrs();
 const split = computed(() => splitAttrs(attrs));
 const ariaLabel = computed(() => split.value.rest['aria-label'] as string | undefined);
+const ariaDescribedby = computed(() => split.value.rest['aria-describedby'] as string | undefined);
 useLabelForWarning('DatePicker', () => props.id);
 
 // Field and calendar are two Ark parts with one value
@@ -140,7 +141,7 @@ const unavailable = computed(() => unavailableDates(props.isDateUnavailable, pro
         :required="required"
         :name="name"
         :label="ariaLabel"
-        :describedby="split.rest['aria-describedby'] as string | undefined"
+        :describedby="ariaDescribedby"
         :own-id="id"
         :placeholder="placeholder"
         :classes="classes"

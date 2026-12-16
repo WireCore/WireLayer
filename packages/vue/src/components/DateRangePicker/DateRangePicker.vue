@@ -106,6 +106,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: T | null] }>();
 const attrs = useAttrs();
 const split = computed(() => splitAttrs(attrs));
 const ariaLabel = computed(() => split.value.rest['aria-label'] as string | undefined);
+const ariaDescribedby = computed(() => split.value.rest['aria-describedby'] as string | undefined);
 useLabelForWarning('DateRangePicker', () => props.id);
 
 const internal = ref<DateRangeLike | null>(props.defaultValue ?? null);
@@ -163,7 +164,7 @@ const unavailable = computed(() => unavailableDates(props.isDateUnavailable, pro
         :name="name"
         :presets="calendarPresets"
         :label="ariaLabel"
-        :describedby="split.rest['aria-describedby'] as string | undefined"
+        :describedby="ariaDescribedby"
         :own-id="id"
         :placeholder="placeholder"
         :classes="classes"
