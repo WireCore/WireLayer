@@ -28,6 +28,8 @@ export interface CopyButtonProps {
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<CopyButtonProps>(), { showValue: false, size: 'sm' });
+/** copied: the value went to the clipboard (when the check appears), e.g. to note when it was last used */
+const emit = defineEmits<{ copied: [] }>();
 const copyButton = useRecipe('copyButton', copyButtonRecipe, () => props.classes);
 const iconButton = useRecipe('iconButton', iconButtonRecipe);
 const attrs = useAttrs();
@@ -43,6 +45,7 @@ const styles = copyButton();
             class: styles.base({ class: normalizeClass(attrs.class) }),
         }"
         :model-value="value"
+        @status-change="(details) => details.copied && emit('copied')"
     >
         <span v-if="showValue" :class="styles.value()">{{ value }}</span>
         <Clipboard.Trigger

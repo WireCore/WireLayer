@@ -398,6 +398,18 @@ describe.each(frameworks)('%s', (framework) => {
         });
     });
 
+    describe('CopyButton', () => {
+        it('reports the copy with copied', async () => {
+            const onCopied = vi.fn();
+            // setup() puts a clipboard on navigator (jsdom has none)
+            const user = userEvent.setup();
+            await render(framework, el('CopyButton', { value: 'ssh-ed25519 AAAA', onCopied }));
+            await user.click(screen.getByRole('button'));
+            await waitFor(() => expect(onCopied).toHaveBeenCalledTimes(1));
+            expect(await navigator.clipboard.readText()).toBe('ssh-ed25519 AAAA');
+        });
+    });
+
     describe('RadioGroup', () => {
         it('is a named radiogroup and selects on click', async () => {
             const onChange = vi.fn();

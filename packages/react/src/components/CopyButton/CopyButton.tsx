@@ -19,6 +19,8 @@ export interface CopyButtonProps extends Omit<ComponentProps<'div'>, 'defaultVal
     /** Accessible name, e.g. "Copy IP address" */
     label?: string;
     size?: Size;
+    /** The value went to the clipboard (when the check appears), e.g. to note when it was last used */
+    onCopied?: () => void;
     className?: string;
     style?: CSSProperties;
     /** Extra classes per part of the component, e.g. { base: "…" } (see the recipe) */
@@ -32,6 +34,7 @@ export function CopyButton({
     showValue = false,
     label: labelProp,
     size = 'sm',
+    onCopied,
     className,
     style,
     ...rest
@@ -47,6 +50,7 @@ export function CopyButton({
             {...rest}
             {...controlIds(rest.id, 'root')}
             value={value}
+            onStatusChange={(details) => details.copied && onCopied?.()}
             className={styles.base({ class: className })}
             style={style}
         >
