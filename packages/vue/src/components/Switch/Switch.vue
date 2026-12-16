@@ -140,11 +140,6 @@ const describedBy = computed(
             <Switch.Thumb v-else :class="styles.thumb()" />
         </Switch.Control>
         <!-- Ark renders a plain checkbox; role="switch" makes screen readers announce it as a switch -->
-        <Switch.HiddenInput
-            v-bind="split.rest"
-            role="switch"
-            :aria-describedby="describedBy"
-            @click="syncInput"
-        />
+        <Switch.HiddenInput v-bind="split.rest" role="switch" :aria-describedby="describedBy" @click="syncInput" />
     </Switch.Root>
 </template>
