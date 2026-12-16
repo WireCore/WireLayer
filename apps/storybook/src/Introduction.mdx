@@ -77,6 +77,17 @@ export default { plugins: [wirelayer(), tailwindcss()] };
 registered globally (`app.component(…)`) or imported automatically – trigger the warning above; import their files by
 hand. Next.js does not use Vite: there, list the files or use `styles.css`.
 
+### Strict Content Security Policy
+
+The components need no inline styles: they set styles through the DOM, which a policy with `style-src 'self'`
+allows. One trap with Vite: it inlines files below 4 kB as `data:` URIs, small font files from `fonts.css` too, and
+`font-src 'self'` blocks them. Turn inlining off instead of allowing `data:`:
+
+```ts
+// vite.config.ts
+export default { build: { assetsInlineLimit: 0 } };
+```
+
 ## Usage
 
 ```vue
@@ -102,6 +113,11 @@ import { ArrowRight } from 'lucide-react';
 </Field>
 <Button trailingIcon={ArrowRight}>Start project</Button>
 ```
+
+The icons come from Lucide, which WireLayer uses itself but does not export. Add `@lucide/vue` (React: `lucide-react`,
+React Native: `lucide-react-native`) to your own dependencies – with pnpm an import that is not in your
+`package.json` fails. Use the same major version as WireLayer (1.x), then the bundle holds one copy. Props like `icon`
+take any component, so other icon sets work too.
 
 ## Nuxt
 

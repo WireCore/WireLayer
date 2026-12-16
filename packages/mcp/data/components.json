@@ -8715,6 +8715,12 @@
                     "description": ""
                 },
                 {
+                    "name": "onCopied",
+                    "type": "() => void",
+                    "optional": true,
+                    "description": "The value went to the clipboard (when the check appears), e.g. to note when it was last used"
+                },
+                {
                     "name": "className",
                     "type": "string",
                     "optional": true,
@@ -8767,7 +8773,13 @@
                     }
                 ],
                 "slots": [],
-                "events": []
+                "events": [
+                    {
+                        "name": "copied",
+                        "payload": "",
+                        "description": ""
+                    }
+                ]
             }
         },
         {
@@ -11330,6 +11342,12 @@
                     "description": "Accessible name without a surrounding Field"
                 },
                 {
+                    "name": "aria-describedby",
+                    "type": "string",
+                    "optional": true,
+                    "description": "Ids of elements that describe the field, e.g. a hint below it"
+                },
+                {
                     "name": "id",
                     "type": "string",
                     "optional": true,
@@ -11764,6 +11782,12 @@
                     "type": "string",
                     "optional": true,
                     "description": "Accessible name without a surrounding Field"
+                },
+                {
+                    "name": "aria-describedby",
+                    "type": "string",
+                    "optional": true,
+                    "description": "Ids of elements that describe the field, e.g. a hint below it"
                 },
                 {
                     "name": "id",
@@ -21517,6 +21541,12 @@
                     "type": "string",
                     "optional": true,
                     "description": "Accessible name without a surrounding Field"
+                },
+                {
+                    "name": "aria-describedby",
+                    "type": "string",
+                    "optional": true,
+                    "description": "Ids of elements that describe the field, e.g. a hint below it"
                 },
                 {
                     "name": "id",
@@ -37441,6 +37471,12 @@
                     "description": "Accessible name without a surrounding Field"
                 },
                 {
+                    "name": "aria-describedby",
+                    "type": "string",
+                    "optional": true,
+                    "description": "Ids of elements that describe the field, e.g. a hint below it"
+                },
+                {
                     "name": "id",
                     "type": "string",
                     "optional": true,
@@ -38167,12 +38203,12 @@
         {
             "id": "introduction-adding-the-styles",
             "title": "Adding the styles",
-            "text": "Tailwind CSS v4.1 or newer is required. The library ships the theme, the fonts and the classes of the components:\n\n```css\n@import 'tailwindcss';\n@import '@wirecore/wirelayer-vue/styles.css'; /* or @wirecore/wirelayer-react/styles.css */\n```\n\n### Smaller CSS: only the components you use\n\n`styles.css` brings the classes of all components (about 175 kB, 28 kB gzip). A site that uses only a few imports the\ntheme and fonts with `styles-core.css` instead, and then the classes of each component it uses – one file per\ncomponent, and one per recipe for recipes it calls itself:\n\n```css\n@import 'tailwindcss';\n@import '@wirecore/wirelayer-vue/styles-core.css'; /* or @wirecore/wirelayer-react/styles-core.css */\n@import '@wirecore/wirelayer-vue/sources/Button.css';\n@import '@wirecore/wirelayer-vue/sources/Field.css';\n@import '@wirecore/wirelayer-vue/sources/Input.css';\n@import '@wirecore/wirelayer-blocks-vue/sources/SiteHeader.css';\n@import '@wirecore/wirelayer-recipes/sources/card.css'; /* card() from @wirecore/wirelayer-recipes */\n```\n\nThe file of a component also brings the classes of the components it renders (SiteHeader → IconButton); exports\nthat render components, such as `confirm` or the DataTable feature `dateInput`, have a file too. In development the\ncomponents warn in the console when the classes of a recipe they render are missing. Recipes you call yourself\n(`card()`) are not checked – add their files along with the import.\n\n**With Vite** (Vue, React, Nuxt, Astro) the plugin `@wirecore/wirelayer-recipes/vite` adds these files itself: it reads\nthe imports from `@wirecore/wirelayer-*` in your source files and adds the files of the imported components and recipes\nto the CSS file that imports `theme.css` (or `styles-core.css`). Put it before Tailwind's plugin:\n\n```ts\n// vite.config.ts (Nuxt: vite.plugins in nuxt.config.ts, Astro: vite.plugins in astro.config.mjs)\nimport tailwindcss from '@tailwindcss/vite';\nimport { wirelayer } from '@wirecore/wirelayer-recipes/vite';\n\nexport default { plugins: [wirelayer(), tailwindcss()] };\n```\n\n```css\n@import 'tailwindcss';\n@import '@wirecore/wirelayer-vue/theme.css'; /* the plugin adds the sources files here */\n@import '@wirecore/wirelayer-vue/fonts.css'; /* the WireLayer fonts – leave it out with a font of your own */\n```\n\n`theme.css` is the theme without fonts and without component classes: an app with its own font\n(`@theme { --font-sans: … }`) does not bundle Schibsted Grotesk and JetBrains Mono. Components the plugin cannot see –\nregistered globally (`app.component(…)`) or imported automatically – trigger the warning above; import their files by\nhand. Next.js does not use Vite: there, list the files or use `styles.css`."
+            "text": "Tailwind CSS v4.1 or newer is required. The library ships the theme, the fonts and the classes of the components:\n\n```css\n@import 'tailwindcss';\n@import '@wirecore/wirelayer-vue/styles.css'; /* or @wirecore/wirelayer-react/styles.css */\n```\n\n### Smaller CSS: only the components you use\n\n`styles.css` brings the classes of all components (about 175 kB, 28 kB gzip). A site that uses only a few imports the\ntheme and fonts with `styles-core.css` instead, and then the classes of each component it uses – one file per\ncomponent, and one per recipe for recipes it calls itself:\n\n```css\n@import 'tailwindcss';\n@import '@wirecore/wirelayer-vue/styles-core.css'; /* or @wirecore/wirelayer-react/styles-core.css */\n@import '@wirecore/wirelayer-vue/sources/Button.css';\n@import '@wirecore/wirelayer-vue/sources/Field.css';\n@import '@wirecore/wirelayer-vue/sources/Input.css';\n@import '@wirecore/wirelayer-blocks-vue/sources/SiteHeader.css';\n@import '@wirecore/wirelayer-recipes/sources/card.css'; /* card() from @wirecore/wirelayer-recipes */\n```\n\nThe file of a component also brings the classes of the components it renders (SiteHeader → IconButton); exports\nthat render components, such as `confirm` or the DataTable feature `dateInput`, have a file too. In development the\ncomponents warn in the console when the classes of a recipe they render are missing. Recipes you call yourself\n(`card()`) are not checked – add their files along with the import.\n\n**With Vite** (Vue, React, Nuxt, Astro) the plugin `@wirecore/wirelayer-recipes/vite` adds these files itself: it reads\nthe imports from `@wirecore/wirelayer-*` in your source files and adds the files of the imported components and recipes\nto the CSS file that imports `theme.css` (or `styles-core.css`). Put it before Tailwind's plugin:\n\n```ts\n// vite.config.ts (Nuxt: vite.plugins in nuxt.config.ts, Astro: vite.plugins in astro.config.mjs)\nimport tailwindcss from '@tailwindcss/vite';\nimport { wirelayer } from '@wirecore/wirelayer-recipes/vite';\n\nexport default { plugins: [wirelayer(), tailwindcss()] };\n```\n\n```css\n@import 'tailwindcss';\n@import '@wirecore/wirelayer-vue/theme.css'; /* the plugin adds the sources files here */\n@import '@wirecore/wirelayer-vue/fonts.css'; /* the WireLayer fonts – leave it out with a font of your own */\n```\n\n`theme.css` is the theme without fonts and without component classes: an app with its own font\n(`@theme { --font-sans: … }`) does not bundle Schibsted Grotesk and JetBrains Mono. Components the plugin cannot see –\nregistered globally (`app.component(…)`) or imported automatically – trigger the warning above; import their files by\nhand. Next.js does not use Vite: there, list the files or use `styles.css`.\n\n### Strict Content Security Policy\n\nThe components need no inline styles: they set styles through the DOM, which a policy with `style-src 'self'`\nallows. One trap with Vite: it inlines files below 4 kB as `data:` URIs, small font files from `fonts.css` too, and\n`font-src 'self'` blocks them. Turn inlining off instead of allowing `data:`:\n\n```ts\n// vite.config.ts\nexport default { build: { assetsInlineLimit: 0 } };\n```"
         },
         {
             "id": "introduction-usage",
             "title": "Usage",
-            "text": "```vue\n<script setup lang=\"ts\">\nimport { Button, Field, Input } from '@wirecore/wirelayer-vue';\nimport { ArrowRight } from '@lucide/vue';\n</script>\n\n<template>\n    <Field label=\"Email\" required>\n        <Input v-model=\"email\" type=\"email\" />\n    </Field>\n    <Button :trailing-icon=\"ArrowRight\">Start project</Button>\n</template>\n```\n\n```tsx\nimport { Button, Field, Input } from '@wirecore/wirelayer-react';\nimport { ArrowRight } from 'lucide-react';\n\n<Field label=\"Email\" required>\n    <Input type=\"email\" value={email} onChange={(e) => setEmail(e.target.value)} />\n</Field>\n<Button trailingIcon={ArrowRight}>Start project</Button>\n```"
+            "text": "```vue\n<script setup lang=\"ts\">\nimport { Button, Field, Input } from '@wirecore/wirelayer-vue';\nimport { ArrowRight } from '@lucide/vue';\n</script>\n\n<template>\n    <Field label=\"Email\" required>\n        <Input v-model=\"email\" type=\"email\" />\n    </Field>\n    <Button :trailing-icon=\"ArrowRight\">Start project</Button>\n</template>\n```\n\n```tsx\nimport { Button, Field, Input } from '@wirecore/wirelayer-react';\nimport { ArrowRight } from 'lucide-react';\n\n<Field label=\"Email\" required>\n    <Input type=\"email\" value={email} onChange={(e) => setEmail(e.target.value)} />\n</Field>\n<Button trailingIcon={ArrowRight}>Start project</Button>\n```\n\nThe icons come from Lucide, which WireLayer uses itself but does not export. Add `@lucide/vue` (React: `lucide-react`,\nReact Native: `lucide-react-native`) to your own dependencies – with pnpm an import that is not in your\n`package.json` fails. Use the same major version as WireLayer (1.x), then the bundle holds one copy. Props like `icon`\ntake any component, so other icon sets work too."
         },
         {
             "id": "introduction-nuxt",
