@@ -1,10 +1,13 @@
 import { screen, waitFor, within } from '@testing-library/dom';
-import { act } from '@testing-library/react';
+import { act, render as renderReact } from '@testing-library/react';
+import { render as renderVue } from '@testing-library/vue';
 import { toast as reactToast, toaster as reactToaster } from '@wirecore/wirelayer-react';
 import { toast as vueToast, toaster as vueToaster } from '@wirecore/wirelayer-vue';
 import userEvent from '@testing-library/user-event';
+import { createElement, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { el, frameworks, icon, render } from './harness.js';
+import { nextTick, ref } from 'vue';
+import { el, frameworks, icon, render, toReact, toVue } from './harness.js';
 
 describe.each(frameworks)('%s', (framework) => {
     /** v-model events in Vue, callbacks in React */
@@ -714,6 +717,30 @@ describe.each(frameworks)('%s', (framework) => {
             const input = screen.getByLabelText('Email');
             expect(input).toBeInvalid();
             expect(input).toHaveAccessibleDescription('Invalid address');
+        });
+
+        it('an error slot that comes later marks the input invalid', async () => {
+            const field = (shown: boolean) =>
+                el('Field', { label: 'Email', ...(shown && { $slots: { error: 'Required' } }) }, el('Input', {}));
+            let showError = () => {};
+            if (framework === 'vue') {
+                const shown = ref(false);
+                showError = () => (shown.value = true);
+                renderVue({ render: () => toVue(field(shown.value)) });
+            } else {
+                const Wrapper = () => {
+                    const [shown, setShown] = useState(false);
+                    showError = () => setShown(true);
+                    return toReact(field(shown));
+                };
+                renderReact(createElement(Wrapper));
+            }
+            const input = screen.getByLabelText('Email');
+            expect(input).toBeValid();
+            await act(async () => showError());
+            await nextTick();
+            expect(input).toBeInvalid();
+            expect(input).toHaveAccessibleDescription('Required');
         });
 
         it('describes the input with helper text, prefix and suffix', async () => {
