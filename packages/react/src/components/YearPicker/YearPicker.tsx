@@ -38,6 +38,8 @@ export interface YearPickerProps<T extends string | PeriodRange | null = string 
     clearable?: boolean;
     /** Accessible name without a surrounding Field */
     'aria-label'?: string;
+    /** Ids of elements that describe the field, e.g. a hint below it */
+    'aria-describedby'?: string;
     /** Id of the field – the (first) date gets it; a `<label for>` cannot name it, use a Field or aria-label */
     id?: string;
     className?: string;
@@ -62,6 +64,7 @@ export function YearPicker<T extends string | PeriodRange | null = string | null
     locale: localeProp,
     clearable = true,
     'aria-label': ariaLabel,
+    'aria-describedby': ariaDescribedby,
     id,
     ...rest
 }: YearPickerProps<T>) {
@@ -108,6 +111,7 @@ export function YearPicker<T extends string | PeriodRange | null = string | null
             locale={locale}
             presets={calendarPresets}
             label={ariaLabel}
+            describedby={ariaDescribedby}
             ownId={id}
             hideClear={!clearable}
         />

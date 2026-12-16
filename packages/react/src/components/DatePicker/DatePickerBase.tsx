@@ -83,6 +83,8 @@ export interface DatePickerBaseProps extends CalendarViewOptions {
     required?: boolean;
     name?: string;
     label?: string;
+    /** Ids of elements that describe the field (aria-describedby), next to a surrounding Field's description */
+    describedby?: string;
     /** Own id of the field: the (first) date gets it */
     ownId?: string;
     /** Text of the empty field, shown until it gets the focus */
@@ -125,6 +127,7 @@ export function DatePickerBase({
     required,
     name,
     label,
+    describedby: ownDescribedby,
     ownId,
     placeholder,
     className,
@@ -217,7 +220,8 @@ export function DatePickerBase({
             long: translations.calendar.timeZone(timeZoneLongLabel(timeZone, locale, instant)),
         };
     }
-    const describedby = [field?.ariaDescribedby, zone ? `${id}tz` : undefined].filter(Boolean).join(' ') || undefined;
+    const describedby =
+        [field?.ariaDescribedby, ownDescribedby, zone ? `${id}tz` : undefined].filter(Boolean).join(' ') || undefined;
     // Own placeholder: while no part is typed (a part alone is no value yet) and the field has no focus. It describes
     // the parts – also while they show, for the screen reader reads the description on focus
     const empty = (api: UseDateInputContext) =>

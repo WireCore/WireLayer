@@ -46,6 +46,8 @@ const props = defineProps<
         required?: boolean;
         name?: string;
         label?: string;
+        /** Ids of elements that describe the field (aria-describedby), next to a surrounding Field's description */
+        describedby?: string;
         /** Own id of the field: the (first) date gets it */
         ownId?: string;
         /** Text of the empty field, shown until it gets the focus */
@@ -164,7 +166,10 @@ const zone = computed(() => {
     };
 });
 const describedby = computed(
-    () => [field?.value.ariaDescribedby, zone.value ? `${id}tz` : undefined].filter(Boolean).join(' ') || undefined
+    () =>
+        [field?.value.ariaDescribedby, props.describedby, zone.value ? `${id}tz` : undefined]
+            .filter(Boolean)
+            .join(' ') || undefined
 );
 
 // Own placeholder: while no part is typed (a part alone is no value yet) and the field has no focus. It describes

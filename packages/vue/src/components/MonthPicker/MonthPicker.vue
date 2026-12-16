@@ -118,6 +118,7 @@ const calendarPresets = computed<CalendarPreset[] | undefined>(() =>
         :name="name"
         :presets="calendarPresets"
         :label="ariaLabel"
+        :describedby="split.rest['aria-describedby'] as string | undefined"
         :own-id="id"
         :placeholder="placeholder"
         :classes="classes"

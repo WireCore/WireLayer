@@ -87,6 +87,8 @@ export interface DateRangePickerProps<T extends DateRangeLike = DateRange> {
     renderDay?: RenderDay;
     /** Accessible name without a surrounding Field */
     'aria-label'?: string;
+    /** Ids of elements that describe the field, e.g. a hint below it */
+    'aria-describedby'?: string;
     /** Id of the field – the (first) date gets it; a `<label for>` cannot name it, use a Field or aria-label */
     id?: string;
     className?: string;
@@ -109,6 +111,7 @@ export function DateRangePicker<T extends DateRangeLike = DateRange>({
     locale: localeProp,
     presets,
     'aria-label': ariaLabel,
+    'aria-describedby': ariaDescribedby,
     id,
     clearable = true,
     highlightToday = true,
@@ -160,6 +163,7 @@ export function DateRangePicker<T extends DateRangeLike = DateRange>({
             locale={locale}
             presets={calendarPresets}
             label={ariaLabel}
+            describedby={ariaDescribedby}
             ownId={id}
             hideClear={!clearable}
             plainToday={!highlightToday}

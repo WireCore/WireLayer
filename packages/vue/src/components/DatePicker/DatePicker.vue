@@ -140,6 +140,7 @@ const unavailable = computed(() => unavailableDates(props.isDateUnavailable, pro
         :required="required"
         :name="name"
         :label="ariaLabel"
+        :describedby="split.rest['aria-describedby'] as string | undefined"
         :own-id="id"
         :placeholder="placeholder"
         :classes="classes"
